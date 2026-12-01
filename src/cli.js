@@ -1,8 +1,53 @@
 import { Command } from 'commander';
 import path from 'node:path';
-import { access, constants } from 'node:fs/promises';
+import { access, constants, stat } from 'node:fs/promises';
 
-export async function getCliOption(){
+function validateExtensions(sourcePath, resultPath) {
+  const sourceExt = path.extname(sourcePath).toLowerCase();
+  const resultExt = path.extname(resultPath).toLowerCase();
+  if (sourceExt !== '.csv' || resultExt !== '.json') {
+    throw new Error('Invalid file extensions: source must be .csv and result must be .json');
+  }
+}
+async function validateSourceFile(sourcePath) {
+  try {
+    await access(sourcePath, constants.R_OK);
+    const fileStats = await stat(sourcePath);
+
+    if (!fileStats.isFile()) {
+      throw new Error(`Source path is not a file: ${sourcePath}`);
+    }
+
+    if (fileStats.size === 0) {
+      throw new Error(`Source file is empty: ${sourcePath}`);
+    }
+
+  } catch (err) {
+    if(err.code === 'ENOENT') {
+      throw new Error(`Source file not found ${sourcePath}`);
+    }
+    if(err.code === 'EACCES') {
+      throw new Error(`No rights to read file ${sourcePath}`);
+    }
+    throw err;
+  }
+}
+
+async function validateResultDirectory(resultPath) {
+  const resultDir = path.dirname(resultPath);
+  try {
+    await access(resultDir, constants.W_OK);
+  } catch (err) {
+    if(err.code === 'ENOENT') {
+      throw new Error(`Result directory not found ${resultDir}`);
+    }
+    if(err.code === 'EACCES') {
+      throw new Error(`No rights to write into directory ${resultDir}`);
+    }
+    throw err;
+  }
+}
+export async function getCliOptions(){
   const program = new Command();
 
   program
@@ -19,40 +64,15 @@ export async function getCliOption(){
   const sourcePath = path.resolve(options.sourceFile);
   const resultPath = path.resolve(options.resultFile);
 
-  if(path.extname(sourcePath).toLowerCase() !== '.csv' 
-  || path.extname(resultPath).toLowerCase() !== '.json') {
-    throw new Error('Wrong extentions must be csv/json');
-  }
+  validateExtensions(sourcePath, resultPath);
 
   if (options.separator === '') {
     throw new Error ('Separator cannot be empty string');
   }
 
-  try {
-    await access(sourcePath, constants.R_OK);
-  } catch (err) {
-    if(err.code === 'ENOENT') {
-      throw new Error(`Source file not found ${sourcePath}`);
-    }
-    if(err.code === 'EACCES') {
-      throw new Error(`No rights to read file ${sourcePath}`);
-    }
-    throw err;
-  }
-
-  const resultDir = path.dirname(resultPath);
-
-  try {
-    await access(resultDir, constants.W_OK);
-  } catch (err) {
-    if(err.code === 'ENOENT') {
-      throw new Error(`Result directory not found ${resultDir}`);
-    }
-    if(err.code === 'EACCES') {
-      throw new Error(`No rights to write into file ${resultDir}`);
-    }
-    throw err;
-  }
+  await validateSourceFile(sourcePath);
+  await validateResultDirectory(resultPath);
+  
   return {
     sourcePath,
     resultPath,
