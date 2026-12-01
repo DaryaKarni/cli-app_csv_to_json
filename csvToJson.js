@@ -3,8 +3,13 @@ import { csvToJsonStream } from './src/csvToJsonStream.js'
 import { getCliOptions } from "./src/cli.js";
 import { detectSeparator } from "./src/detectSeparator.js";
 import { pipeline } from 'node:stream/promises';
+import { unlink } from 'node:fs/promises';
+import path from 'node:path';
+
+let options;
+
 try {
-  const options = await getCliOptions();
+  options = await getCliOptions();
   console.log(options);
   const separator = options.separator ?? await detectSeparator(options.sourcePath);
   console.log(separator);
@@ -14,9 +19,13 @@ try {
     csvToJsonStream(separator),
     createWriteStream(options.resultPath)
   );
-  
-} catch (err) {
 
+  console.log(`Converting from CSV file ${path.basename(options.sourcePath)} to JSON file ${path.basename(options.resultPath)} succeeded`);
+
+} catch (err) {
+  if (options?.resultPath) {
+    await unlink(options.resultPath).catch(() => {});
+  }
   console.error(`Error ${err.message}`);
   process.exit(1);
 }

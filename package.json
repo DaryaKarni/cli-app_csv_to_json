@@ -5,6 +5,7 @@
   "type": "module",
   "main": "csvToJson.js",
   "scripts": {
+    "generate": "node src/generateBigCsv.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {

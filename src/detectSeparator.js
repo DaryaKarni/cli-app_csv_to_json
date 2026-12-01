@@ -12,7 +12,7 @@ export async function detectSeparator(filePath) {
 
   for await (const chunk of stream) {
     buffer += chunk;
-    if (chunk.includes('\n')) {
+    if (chunk.includes('\n')) { 
       break;
     }
   }
