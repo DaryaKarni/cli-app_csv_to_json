@@ -2,11 +2,13 @@ import { Command } from 'commander';
 import path from 'node:path';
 import { access, constants, stat } from 'node:fs/promises';
 
-function validateExtensions(sourcePath, resultPath) {
+function validateExtensions(sourcePath, resultPath, expectedSourceExt, expectedResultExt) {
   const sourceExt = path.extname(sourcePath).toLowerCase();
   const resultExt = path.extname(resultPath).toLowerCase();
-  if (sourceExt !== '.csv' || resultExt !== '.json') {
-    throw new Error('Invalid file extensions: source must be .csv and result must be .json');
+  if (sourceExt !== expectedSourceExt || resultExt !== expectedResultExt) {
+    throw new Error(
+      `Invalid file extensions: source must be ${expectedSourceExt} and result must be ${expectedResultExt}`
+    );
   }
 }
 async function validateSourceFile(sourcePath) {
@@ -47,7 +49,10 @@ async function validateResultDirectory(resultPath) {
     throw err;
   }
 }
-export async function getCliOptions(){
+export async function getCliOptions({
+  sourceExt = '.csv',
+  resultExt = '.json',
+} = {}){
   const program = new Command();
 
   program
@@ -64,7 +69,7 @@ export async function getCliOptions(){
   const sourcePath = path.resolve(options.sourceFile);
   const resultPath = path.resolve(options.resultFile);
 
-  validateExtensions(sourcePath, resultPath);
+  validateExtensions(sourcePath, resultPath, sourceExt, resultExt);
 
   if (options.separator === '') {
     throw new Error ('Separator cannot be empty string');
