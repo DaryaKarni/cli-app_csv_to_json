@@ -1,0 +1,17 @@
+{
+  "name": "cli-app_csv_to_json",
+  "version": "1.0.0",
+  "description": "Streaming CLI application for converting CSV to JSON and JSON to CSV with Google Drive upload",
+  "type": "module",
+  "main": "csvToJson.js",
+  "scripts": {
+    "csv-to-json": "node csvToJson.js",
+    "json-to-csv": "node jsonToCsv.js",
+    "generate": "node src/generateBigCsv.js"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "dotenv": "^18.0.10",
+    "googleapis": "^190.0.0"
+  }
+}

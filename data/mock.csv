@@ -1,0 +1,9 @@
+name,age,city,email,role
+John,25,London,john.doe@example.com,developer
+Jane,30,Paris,jane.smith@example.com,designer
+Alex,28,Berlin,alex.miller@example.com,manager
+Maria,22,Madrid,maria.garcia@example.com,analyst
+Dmitry,35,Minsk,dmitry.ivanov@example.com,architect
+Elena,27,Warsaw,elena.nowak@example.com,qa
+Liam,31,Dublin,liam.oconnor@example.com,devops
+Sofia,24,Rome,sofia.rossi@example.com,developer
